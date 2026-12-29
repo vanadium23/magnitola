@@ -1,6 +1,6 @@
 # Spec: Magnitola MVP
 
-Status: draft · 2026-12-29 · из `intent/intent.md` (decided). Стадия 2 по playbook — Design: требования и дизайн, из которых `plan.md` назовёт файлы, порядок и тесты. Решения по реализации принимаются здесь; всё, что требует владельца, вынесено в §15.
+Status: decided · draft 2026-12-29, флаги §15 сняты владельцем 2026-12-30 · из `intent/intent.md` (decided). Стадия 2 по playbook — Design: требования и дизайн, из которых `plan.md` назовёт файлы, порядок и тесты. Решения по реализации принимаются здесь; флаги владельцу и их решения — журнал в §15.
 
 ## 1. Границы (из intent)
 
@@ -17,7 +17,7 @@ Status: draft · 2026-12-29 · из `intent/intent.md` (decided). Стадия 2
 
 ## 2. Термины и доменная модель
 
-Внутренние имена меняются вместе с доменом — это осознанный расход с upstream в доменных модулях (см. §15.1).
+Внутренние имена меняются вместе с доменом — это осознанный расход с upstream в доменных модулях (решение владельца 2026-12-30, §15.1).
 
 | Torsher | Magnitola | Смысл |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Status: draft · 2026-12-29 · из `intent/intent.md` (decided). Стадия 2
 
 | Модуль | Класс | Что делаем |
 | --- | --- | --- |
-| `main.ts`, `app.ts`, `routes/api.ts`, `middleware/auth.ts`, `scripts/openapi.ts` | pristine | только замена вызовов purge и `requireTitleAccess` → `requireReleaseAccess` (explicit-гейт) |
+| `main.ts`, `app.ts`, `routes/api.ts`, `middleware/auth.ts`, `scripts/openapi.ts` | adapted (минимально) | только замена вызовов purge и `requireTitleAccess` → `requireReleaseAccess` (explicit-гейт) |
 | `services/tmdb/{client,discover,home,recommendations,find,identity,mappers,index,certification,episodeGroups,tracker,credentials}` | **rewrite** → `services/catalog/` | провайдер-интерфейс + `deezer.ts`; `identity` → артист+релиз; `certification` → explicit-флаги; `episodeGroups` и `recommendations` по TMDB-сигналам — удалить; `credentials` (шифрование ключа) — сохранить как образец для будущих Discogs-токенов |
 | `services/tmdb/cache.ts` (`meta_cache`, `withMetaCache(key, ttl, load, allowStale)`) | adapted → `services/catalog/cache.ts` | нейтрален к провайдеру; сделать потолок (`MAX_CACHE_AGE_MS`) настройкой, а не константой условия TMDB |
 | `dto/{catalog,home,titles}.ts` | rewrite | `ReleaseCard`/`ArtistCard`/`TrackCard`, `ReleaseDetails`, `Track`; домашние ряды без TMDB-перечня |
@@ -119,7 +119,7 @@ i18n (`packages/i18n`): один `ui.json` на локаль, 4 107 листов
 
 - **Удалить (кино-специфика):** `title_voices`, `follows`, `follow_profiles`, `follow_seasons`, `follow_episodes`, `follow_anime_rejections`, `tracked_topics`, `tracker_episodes`, `release_blocklist`, `external_lists`, `external_list_decisions`, `simkl_connections`, `simkl_outbox`, `simkl_receipts`, `http_addons`. Восстановление — из истории upstream, когда вернутся Follow/импорт.
 - **Переработать (колонки с кино-допущениями):** `meta_cache` (ключи и payloads), `title_aliases` → `release_aliases` (имена для поиска релиза), `title_external_ids` → `release_external_ids`, `collection_titles` → `collection_items` (элемент `releaseId` | `artistId`), `title_progress` → `track_progress` (`releaseId`, `disc`, `track`, `trackId`; без `voiceStudio/voiceType`), `profile_titles` → `profile_releases` (`releaseId`; избранное трека — отдельной таблицей `profile_tracks`), `diary_entries`/`diary_seen`/`manual_diary_requests` (`releaseId`, `disc`, `track`, `trackId`; `origin` без letterboxd/trakt/simkl; `rewatch` → `replay`), `viewing_attempts`/`viewing_bindings` (→ `listening_attempts`), `rewatch_cycles`/`cycle_progress`/`cycle_playback_facts` (→ `replay_cycles…`), `mine_title_preferences` → `mine_release_preferences`, `playback_preferences` (без `subtitles`), `media_files` (`titleId/season/episode/episodeTo` → `releaseId/disc/track/trackTo`, `version` остаётся, добавить `cue` json со смещениями треков), `torrents` (`titleId` → `releaseId`, убрать `animeBinding`), `torrent_updates`, `usenet_jobs` (`releaseId`, `track`), `maintenance_*` — удалить в MVP (завязаны на Follow), `library_folders.hint` (auto/movies/shows → auto/albums), `libraries.kind` (video/home → music/untagged), `guest_media_requests`/`guest_request_runs` (`releaseId`, без `episodes`), `library_notify_*` (оставить: уведомления Jellyfin/Plex о изменениях библиотеки — в MVP; `bindings[].branch` → `music`), `profiles.posterRatings` (убрать tmdb/imdb), `profile_imports`/`profile_import_rows` — удалить в MVP.
-- **Сохранить без изменений:** `users`, `profiles` (кроме `posterRatings`), `devices`, `device_pairings`, `guest_accounts/sessions/pairings/libraries/invitations`, `net_routes`, `server_settings`, `server_versions`, `notifications`, `notification_channels`, `watch_events`, `watch_states` (позиция по файлу торрента — домен-независима), `subtitle_offsets` → `lyrics_offsets`, `indexer_managers`, `indexers`, `storage_moves`, `storage_policy`, `library_hidden_profiles`, `media_analysis`, `shared_watchlist_permissions`, `viewing_start_receipts` → `listening_start_receipts`, `mine_profile_preferences` (переименовать значения `startSection`), `collections`.
+- **Сохранить (логика без изменений; переименования — по таблице §11):** `users`, `profiles` (кроме `posterRatings`), `devices`, `device_pairings`, `guest_accounts/sessions/pairings/libraries/invitations`, `net_routes`, `server_settings`, `server_versions`, `notifications`, `notification_channels`, `watch_events`, `watch_states` (позиция по файлу торрента — домен-независима), `subtitle_offsets` → `lyrics_offsets`, `indexer_managers`, `indexers`, `storage_moves`, `storage_policy`, `library_hidden_profiles`, `media_analysis`, `shared_watchlist_permissions`, `viewing_start_receipts` → `listening_start_receipts`, `mine_profile_preferences` (переименовать значения `startSection`), `collections`.
 
 Сопутствующие правки: `db/migrations.test.ts` — удалить ~25 поэтапных тестов сохранения данных, оставить структурный тест журнала; `services/backups/preUpdate.test.ts` (`OLD_COUNT`); `migrationsBefore(N)`-фикстуры; `scripts/standData.ts` — список имён таблиц для очистки (238–266) и ключи настроек (`externalLists.mdblist`, `subtitles.%`, `maintenance%`). `scripts/seed.ts` создаёт только владельца `dev` — без изменений. `db/prepare.ts` — мемоизатор prepared statements, не про миграции.
 
@@ -132,6 +132,7 @@ i18n (`packages/i18n`): один `ui.json` на локаль, 4 107 листов
 | Метод | Вход | Выход | Deezer (MVP) |
 | --- | --- | --- | --- |
 | `homeRows()` | — | упорядоченные ряды: топ-треки, топ-альбомы, топ-артисты, каналы жанров, подборки редакторов | `/chart`, `/editorial`, `/editorial/{id}/charts`, `/artist/{id}/playlists` → `/playlist/{id}` |
+| `genres()` | — | список жанров (`id`, `name`, обложка) | `/genre` — 25 записей (проверено 2026-12-30); `id 0` — псевдожанр «все», пропускаем |
 | `browseGenre(genreId, kind)` | жанр, kind: artists/releases/tracks/playlists | элементы жанра | `/chart/{genreId}/{kind}` (с `position`), `/editorial/{genreId}/charts`. **Не** `/genre/{id}/*` — отдаёт один и тот же нерелевантный список с `null`-полями (проверено 2026-12-29) |
 | `search(q, kinds)` | запрос, типы | artists / releases / tracks | `/search/artist`, `/search/album`, `/search/track` (`limit`, `index`, `strict`) |
 | `artist(id)` | внешний ID | Artist | `/artist/{id}` |
@@ -157,6 +158,7 @@ i18n (`packages/i18n`): один `ui.json` на локаль, 4 107 листов
 | Track.contributors | `contributors[]` | только feat.; авторы/продюсеры — после MVP |
 | Track.gain / bpm / isrc | `gain`, `bpm`, `isrc` | `gain` — кандидат на нормализацию громкости после MVP |
 | Track.preview | `preview` | **не использовать** (условия Deezer) |
+| Genre | `/genre` → `id`, `name`, `picture_*` | имена не локализуются (английские; `id 0` — «Alle») → ru/zh — своя таблица по `id` в `packages/i18n` |
 
 ### 4.3 Ограничения Deezer и следствия
 
@@ -212,7 +214,7 @@ i18n (`packages/i18n`): один `ui.json` на локаль, 4 107 листов
 
 ### 6.1 Скан
 
-- Библиотеки получают `kind = 'music'` (вместо `video`; `home` уходит, §15.11). `listVideos` (`scan.ts:75`) сегодня оставляет только `extensionKind === 'video'` (`:89`) — для музыки пропускаются `audio` (в таблице `packages/release-parser/src/files.ts:11–46` уже есть `mka ac3 eac3 dts aac flac mp3 wav ogg opus m4a`) плюс добавляемые `.wv .ape .dsf .dff`; `.cue .log .jpg .png .webp .sfv .md5` — сайдкары, не медиа.
+- Библиотеки получают `kind = 'music'` (вместо `video`; `home` уходит без аналога — решение §15.11). `listVideos` (`scan.ts:75`) сегодня оставляет только `extensionKind === 'video'` (`:89`) — для музыки пропускаются `audio` (в таблице `packages/release-parser/src/files.ts:11–46` уже есть `mka ac3 eac3 dts aac flac mp3 wav ogg opus m4a`) плюс добавляемые `.wv .ape .dsf .dff`; `.cue .log .jpg .png .webp .sfv .md5` — сайдкары, не медиа.
 - `applyScan`: rename-детекция по inode+size сохраняет прогресс и обложку; пропавшие файлы — `state = 'missing'`, не удаляются. Без изменений.
 - Проб: `probeOne` (`probe.ts:57`, ffprobe) для аудио — длительность, кодек, **частота и битность** (сегодня `AudioStreamInfo` в `media/probe.ts:39` их не хранит) + теги через `music-metadata` (артист, релиз, трек, диск, год, обложка). Обложка — `ensureThumb` (`thumbs.ts:147`) → файл в `data/thumbs/`, отдаётся `GET /library/files/:id/thumb` (`routes/library.ts:81`).
 
@@ -227,13 +229,13 @@ i18n (`packages/i18n`): один `ui.json` на локаль, 4 107 листов
 ### 6.3 Keep и раскладка
 
 - `planVideos` (`linker.ts:103`): музыкальная ветка — все аудиофайлы + cue + обложки (без правила «самый большой файл = фильм»). `placeFile` — лестница hardlink → reflink → copy, без перезаписи; `registerVideo` — adopt-by-inode. Без изменений.
-- Раскладка (`library/layout.ts:58–96`): `music/<Артист>/<Релиз> (<Год>)/[CDn/]NN - <Трек>.<ext>`; суффикс каталога `[deezer=album:N]` для повторного распознавания (сегодня `[tmdbid-N]`); image+cue — `<Релиз>.cue` + образ с исходным именем; без тегов и вне каталога — `other/<release>/<path>` (`linkOther`, `linker.ts:889`) → раздел «Без тегов».
+- Раскладка (`library/layout.ts:58–96`): `music/<Артист>/<Релиз> (<Год>)/[CDn/]NN - <Трек>.<ext>`; суффикс каталога `[deezer=album:N]` для повторного распознавания (сегодня `[tmdbid-N]`); image+cue — `<Релиз>.cue` + образ с исходным именем; сборники Various Artists — `music/Various Artists/<Сборник> (<Год>)/` (как Lidarr/Beets; артисты отдельных треков — из тегов); без тегов и вне каталога — `other/<release>/<path>` (`linkOther`, `linker.ts:889`) → раздел «Без тегов».
 - Версии: `media_files.version` + лестница суффиксов `[undefined, format, '2'…'5']` в `freeVideoPath` (`:338`) — `format` из парсера вместо `quality`; апгрейды `replacementTorrentId/replacementFileIndex/stale/replaced` + `replaceVersions` (`:612`) — без изменений.
 - `downloadOrder` (`torrents/order.ts`) сортирует по сезону/эпизоду → по диску/треку.
 
 ### 6.4 Cue-политика MVP
 
-Не резать. Хранится пара «образ + cue»; смещения треков (парсинг `FILE`/`TRACK`/`INDEX 00|01`) — в `media_files.cue` json (`{track, title, offsetMs, durationMs}`); воспроизведение трека — seek по смещению; Range-чтение по образу через движок — та же механика, что чтение Matroska Cues в `media/cueCache.ts` (там «cue» — индекс seek, не cue-лист). Разрезание при Keep — после MVP (§15.5).
+Не резать. Хранится пара «образ + cue»; смещения треков (парсинг `FILE`/`TRACK`/`INDEX 00|01`) — в `media_files.cue` json (`{track, title, offsetMs, durationMs}`); воспроизведение трека — seek по смещению; Range-чтение по образу через движок — та же механика, что чтение Matroska Cues в `media/cueCache.ts` (там «cue» — индекс seek, не cue-лист). Разрезание при Keep — после MVP (решено, §15.5).
 
 ### 6.5 Загрузки
 
@@ -269,7 +271,7 @@ Go-движок формат-agnostic (подтверждено: единств�
 
 ### 7.5 Правило завершения
 
-Трек прослушан (запись дневника + отметка), если позиция ≥ 95 % длительности, либо ≥ 30 с и до конца < 5 %; seek в конец не считается (позиция после `seek` не учитывается до возобновления естественного продвижения); длительность < 30 с — по факту конца. Для cue-треков — то же по смещению внутри трека. Возобновление: < 5 % → с начала; ≥ 95 % → следующий трек. Порог — §15.4.
+Трек прослушан (запись дневника + отметка), если позиция ≥ 95 % длительности, либо ≥ 30 с и до конца < 5 %; seek в конец не считается (позиция после `seek` не учитывается до возобновления естественного продвижения); длительность < 30 с — по факту конца. Для cue-треков — то же по смещению внутри трека. Возобновление: < 5 % → с начала; ≥ 95 % → следующий трек. Порог подтверждён владельцем 2026-12-30 (§15.4).
 
 ### 7.6 Очередь и следующий трек
 
@@ -344,14 +346,14 @@ Touch-вёрстка (веб-MVP): крупные цели нажатия, го�
 | `TMDB_*`, `TmdbError`, `tmdbGet` | `CATALOG_*`, `CatalogError`, провайдер | config, routes, net/check |
 | `--poster-width`, `padding-top: 150%` | `--cover-width`, `--cover-ratio` | tokens, PosterCard/PosterSkeleton/AllCard, rowFit |
 
-Не переименовываются в MVP (pristine-модули, чтобы не плодить расхождения с upstream; отдельный коммит позже): заголовок `X-Torsher-Request-Id`, ключи `localStorage['torsher.panel.language']`, scope пакетов `@torsher/*`, имя бинарника `torsher-engine`, env `TORSHER_SKIP_PRE_UPDATE_BACKUP`. Это вынесено в §15.9.
+Не переименовываются в MVP (pristine-модули, чтобы не плодить расхождения с upstream; отдельный коммит позже): заголовок `X-Torsher-Request-Id`, ключи `localStorage['torsher.panel.language']`, scope пакетов `@torsher/*`, имя бинарника `torsher-engine`, env `TORSHER_SKIP_PRE_UPDATE_BACKUP`. Решение 2026-12-30 (§15.9): переименовать одним механическим коммитом после первого релиза.
 
 ## 12. CI, релиз, Docker
 
 - `ci.yml` (push в `main`, PR; job `changes` фильтрует engine/android) — остаётся; шаги Android-обложки за флагом до возврата ТВ.
 - `release.yml` (тег `v*.*.*`, `workflow_dispatch`): имена образов `ghcr.io/torsher-app/torsher` → `ghcr.io/vanadium23/magnitola`; шаги Android APK (keystore-секреты) и webOS — `if:` за флагом `vars.TV_SHELLS == 'true'`; публикация релиза GitHub — остаётся.
 - `deploy-site.yml` (SSH-секреты), `docker-hub.yml` (`vars.DOCKERHUB_IMAGE != ''`), `pulls-badge.yml` (`github.repository == 'torsher-app/torsher'`) — в форке не срабатывают; удалить `pulls-badge.yml`, остальные оставить до появления своего сайта и Docker Hub.
-- `Dockerfile`: убрать стадию `tmdb-app-key` и secret `tmdb_app_key`; переменную `TMDB_ACCESS_TOKEN` — из документации; бинарник движка `torsher-engine` — по §15.9.
+- `Dockerfile`: убрать стадию `tmdb-app-key` и secret `tmdb_app_key`; переменную `TMDB_ACCESS_TOKEN` — из документации; бинарник движка `torsher-engine` — не переименовывается до первого релиза (§15.9).
 - `bumpy.json`: без изменений, кроме `include` ТВ-обложек при их отключении из релиза.
 - README, `apps/site` (VitePress, EN): переписать под Magnitola — Quick start, «Magnitola и альтернативы» (Navidrome, Jellyfin + Finamp, Plexamp, Lidarr, Soulseek, Beets, Roon, Lyrion), страница «Источник каталога: Deezer» с условиями (без превью, без LLM, некоммерческое), Legal с атрибуцией Torsher (AGPL) и Deezer.
 - `THIRD_PARTY_LICENSES`: добавить `music-metadata`, LRCLIB — в документацию, не в код.
@@ -379,16 +381,16 @@ Touch-вёрстка (веб-MVP): крупные цели нажатия, го�
 11. Миграции: структурный тест журнала для единственной начальной миграции; `migrateDb()` дважды на пустой базе идемпотентен; `standData.test.ts` — имена таблиц и ключи настроек Magnitola.
 12. `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm generate:api` без диффа, сборка Docker-образа без стадии `tmdb-app-key`.
 
-## 15. Вопросы владельцу (flags)
+## 15. Флаги владельцу (все сняты 2026-12-30)
 
-1. **Переименование `title`→`release`, `episode`→`track`, `person`→`artist`** во всех доменных модулях и в adapted-классе. Цена — больше расхождений с upstream в дневнике/списках/оценках; выгода — код не врёт. Рекомендация: переименовать.
+1. ~~**Переименование `title`→`release`, `episode`→`track`, `person`→`artist`** во всех доменных модулях и в adapted-классе.~~ — **решено 2026-12-30: переименовать везде** (API, БД, DTO, витрина, панель); расхождение с upstream — только в adapted/rewritten-модулях, где оно неизбежно.
 2. ~~Кэш каталога — нормализованные таблицы~~ — **снято инвентаризацией БД:** Torsher хранит каталог как ключи + блобы `meta_cache` без FK на сущности; Magnitola сохраняет этот паттерн (§3.3) — дешевле, проверено, дружит с Discogs после MVP через `release_external_ids`.
-3. **Каталог без discover-фильтров** (§4.3): согласен ли владелец с жанровыми страницами вместо сетки с фильтрами года/рейтинга в MVP?
-4. **Порог прослушивания** 95% / < 30 с (§7.5) — подтвердить.
-5. **image+.cue не резать в MVP** (§6.3), резать при Keep после MVP — подтвердить.
-6. **Код Jellyfin-слоя, maintenance, titleCleanup** завязан на title/episode: удалить в MVP и восстановить из истории upstream, когда вернутся их функции (Jellyfin — после MVP, maintenance — вместе с Follow), или держать выключенным? Рекомендация: удалить.
-7. **Оценки**: на релизе 1–10, «любимый трек» — избранным; оценки на треке — нет. Подтвердить.
-8. **Демо-режим**: синтетический каталог с генерируемыми квадратными обложками вместо фильмов — подтвердить объём (≈40 артистов, ≈120 релизов).
-9. **Брендинг-идентификаторы** в pristine-модулях (`X-Torsher-Request-Id`, `torsher.panel.language`, `@torsher/*`, `torsher-engine`): в MVP не трогаем ради мержей с upstream, переименуем одним механическим коммитом после первого релиза — или сразу? Рекомендация: после.
-10. **`disc`/`track` NOT NULL**: `disc` NOT NULL DEFAULT 1, `track` NOT NULL в `track_progress`/`listening_attempts`; в `diary_entries.track` — nullable только для ручных записей «прослушал весь релиз» (аналог «сериал без эпизодов» в Torsher). Подтвердить.
-11. **«Домашнее видео»** (`HomeVideoPage`, `libraries.kind = home`) — удалить без аналога; раздел «без тегов» покрывает потребность. Подтвердить.
+3. ~~**Каталог без discover-фильтров** (§4.3): согласен ли владелец с жанровыми страницами вместо сетки с фильтрами года/рейтинга в MVP?~~ — **решено 2026-12-30: принять** — жанровые страницы с вкладками + чарты + подборки редакторов; фильтры года/типа — внутри полученной страницы; второй источник ради фильтров в MVP не добавляется.
+4. ~~**Порог прослушивания** 95% / < 30 с (§7.5) — подтвердить.~~ — **решено 2026-12-30: подтверждено** (95 %, либо ≥ 30 с и < 5 % до конца); семантика ListenBrainz (≥ 50 % или ≥ 240 с) не принимается — наша запись и так проходит их порог при будущем синке.
+5. ~~**image+.cue не резать в MVP** (§6.4), резать при Keep после MVP — подтвердить.~~ — **решено 2026-12-30: не резать в MVP**; резать при Keep — после MVP.
+6. ~~**Код Jellyfin-слоя, maintenance, titleCleanup** завязан на title/episode: удалить в MVP или держать выключенным?~~ — **решено 2026-12-30: удалить в MVP**, восстановление из истории upstream, когда вернутся их функции (Jellyfin — после MVP, maintenance — вместе с Follow).
+7. ~~**Оценки**: на релизе 1–10, «любимый трек» — избранным; оценки на треке — нет.~~ — **решено 2026-12-30: подтверждено** — оценка на релизе, «любимый трек» флагом избранного (`profile_tracks`), числовых оценок на треках нет.
+8. ~~**Демо-режим**: синтетический каталог с генерируемыми квадратными обложками вместо фильмов — подтвердить объём (≈40 артистов, ≈120 релизов).~~ — **решено 2026-12-30: подтверждено** — ≈40 артистов, ≈120 релизов, ≈1 000 треков; данные генерируются скриптом.
+9. ~~**Брендинг-идентификаторы** в pristine-модулях (`X-Torsher-Request-Id`, `torsher.panel.language`, `@torsher/*`, `torsher-engine`): после первого релиза — или сразу?~~ — **решено 2026-12-30: после первого релиза** одним механическим коммитом; в MVP pristine-модули не трогаем ради мержей с upstream.
+10. ~~**`disc`/`track` NOT NULL**: `disc` NOT NULL DEFAULT 1, `track` NOT NULL в `track_progress`/`listening_attempts`; в `diary_entries.track` — nullable только для ручных записей «прослушал весь релиз» (аналог «сериал без эпизодов» в Torsher). Подтвердить.~~ — **решено 2026-12-30: подтверждено.**
+11. ~~**«Домашнее видео»** (`HomeVideoPage`, `libraries.kind = home`) — удалить без аналога?~~ — **решено 2026-12-30: удалить без аналога**; файлы без тегов покрывает раздел «Без тегов» в библиотеке.
