@@ -1,8 +1,10 @@
 name: Release
 
-# Pushing a release tag publishes the LG webOS app, the image and the GitHub
-# Release with its assets. A manual run, even on a tag, publishes nothing: it
-# builds the app, checks the image and builds both architectures
+# Pushing a release tag publishes the image and the GitHub Release with its
+# assets. The LG webOS and Android TV apps are built only when the repository
+# variable TV_SHELLS is 'true' (Magnitola does not ship them until the TV
+# features return). A manual run, even on a tag, publishes nothing: it checks
+# the image and builds both architectures
 on:
   push:
     tags: ['v*.*.*']
@@ -49,10 +51,11 @@ jobs:
           fi
 
   # ares-package accepts only N.N.N versions, so pre-releases ship without
-  # the app
+  # the app. Behind TV_SHELLS: the shell is not released until the TV
+  # features return; the jobs below accept it as skipped
   webos:
     needs: version
-    if: needs.version.outputs.prerelease == 'false'
+    if: vars.TV_SHELLS == 'true' && needs.version.outputs.prerelease == 'false'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -78,11 +81,11 @@ jobs:
           if-no-files-found: error
 
   # Signed with the one release key forever: Android installs an update only
-  # over an APK signed by the same key. Without the key secret the job is
-  # skipped and the release goes out without the APK
+  # over an APK signed by the same key. Behind TV_SHELLS like webos. Without
+  # the key secret the job is skipped and the release goes out without the APK
   android:
     needs: version
-    if: needs.version.outputs.prerelease == 'false'
+    if: vars.TV_SHELLS == 'true' && needs.version.outputs.prerelease == 'false'
     runs-on: ubuntu-latest
     env:
       KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -168,12 +171,12 @@ jobs:
             type=semver,pattern={{major}}
             type=raw,value=beta,enable=${{ github.ref_type == 'tag' }}
           labels: |
-            org.opencontainers.image.title=Torsher
-            org.opencontainers.image.description=Self-hosted media center in one container: a TV showcase with a catalog, your own library, playback while the file downloads and series automation
+            org.opencontainers.image.title=Magnitola
+            org.opencontainers.image.description=Self-hosted music in one container: a web showcase with the Deezer catalog, your own library, playback while the file downloads and lyrics — a music fork of Torsher
             org.opencontainers.image.licenses=AGPL-3.0-only
           annotations: |
-            org.opencontainers.image.title=Torsher
-            org.opencontainers.image.description=Self-hosted media center in one container: a TV showcase with a catalog, your own library, playback while the file downloads and series automation
+            org.opencontainers.image.title=Magnitola
+            org.opencontainers.image.description=Self-hosted music in one container: a web showcase with the Deezer catalog, your own library, playback while the file downloads and lyrics — a music fork of Torsher
             org.opencontainers.image.licenses=AGPL-3.0-only
 
       # The image has to start before anything is published: a fresh volume,
@@ -334,13 +337,13 @@ jobs:
 
           ## Install and update
 
-          Download \`docker-compose.yml\` from this release and start Torsher next to it:
+          Download \`docker-compose.yml\` from this release and start Magnitola next to it:
 
           \`\`\`bash
           docker compose up -d
           \`\`\`
 
-          Already running Torsher: in the folder with \`docker-compose.yml\` run
+          Already running Magnitola: in the folder with \`docker-compose.yml\` run
 
           \`\`\`bash
           docker compose pull && docker compose up -d
