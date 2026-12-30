@@ -1,23 +1,23 @@
 <p align="center">
-  <img src="./apps/site/public/logo.svg" alt="Torsher" width="108">
+  <img src="./apps/site/public/logo.svg" alt="Magnitola" width="108">
 </p>
 
-<h1 align="center">Torsher</h1>
+<h1 align="center">Magnitola</h1>
 <p align="center">
-  <strong>Your home cinema in one container.</strong>
+  <strong>A music fork of Torsher — work in progress.</strong>
 </p>
 
 <p align="center">
-  Browse a catalog on your TV, start playback while the file downloads, keep what you want in your own library, and let new episodes arrive automatically.
+  The MVP is being built after the documents in <code>intent/</code>:
+  <a href="./intent/intent.md">intent</a>, <a href="./intent/spec.md">spec</a> and <a href="./intent/plan.md">build plan</a>.
   <br>
-  Self-hosted, open source, and built for the TV first.
+  Everything below this header describes upstream <a href="https://github.com/torsher-app/torsher">Torsher</a> until the documentation is rewritten.
 </p>
 
 <p align="center">
   <img alt="GitHub release" src="https://img.shields.io/github/v/release/torsher-app/torsher">
   <img alt="GitHub stars" src="https://img.shields.io/github/stars/torsher-app/torsher?style=flat">
   <img alt="License" src="https://img.shields.io/github/license/torsher-app/torsher">
-  <img alt="Docker pulls" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/torsher-app/torsher/badges/pulls.json">
 </p>
 
 <p align="center">
